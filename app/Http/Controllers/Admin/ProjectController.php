@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreProjectRequest;
 use App\Http\Requests\Admin\TransferToContractorRequest;
 use App\Http\Requests\Admin\UpdateProjectClientRequest;
+use App\Http\Requests\Admin\UpdateProjectContractValueRequest;
 use App\Models\Contractor;
 use App\Models\ExpenseCategory;
 use App\Models\Project;
@@ -101,6 +102,17 @@ class ProjectController extends Controller
         ]);
 
         return back()->with('status', 'Client contact updated. The payment tracking portal can now find this project.');
+    }
+
+    public function updateContractValue(UpdateProjectContractValueRequest $request, Project $project): RedirectResponse
+    {
+        $this->authorize('update', $project);
+
+        $project->update([
+            'agreed_amount' => $request->validated('agreed_amount'),
+        ]);
+
+        return back()->with('status', 'Contract value updated.');
     }
 
     public function requestClosure(Project $project): RedirectResponse

@@ -47,6 +47,8 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
     Route::post('projects', [ProjectController::class, 'store'])->name('projects.store');
     Route::post('projects/{project}/client', [ProjectController::class, 'updateClient'])
         ->whereNumber('project')->name('projects.client.update');
+    Route::post('projects/{project}/contract-value', [ProjectController::class, 'updateContractValue'])
+        ->whereNumber('project')->name('projects.contract-value.update');
 
     Route::post('projects/{project}/receipts', [ProjectFinanceController::class, 'storeReceipt'])
         ->whereNumber('project')->name('projects.receipts.store');

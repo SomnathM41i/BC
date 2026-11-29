@@ -125,4 +125,33 @@ class HttpWorkflowTest extends TestCase
             Wallet::query()->where('contractor_id', $contractor->id)->first()
         );
     }
+
+    public function test_owner_can_edit_a_projects_contract_value(): void
+    {
+        $owner = $this->owner();
+        $this->actingAs($owner);
+
+        $this->post('/admin/projects', [
+            'name' => 'B Mart',
+            'client_name' => 'Client',
+            'client_mobile' => '9021113887',
+            'agreed_amount' => '1900000',
+        ]);
+        $project = Project::query()->where('name', 'B Mart')->firstOrFail();
+
+        $this->get("/admin/projects/{$project->id}")->assertOk()->assertSee('Edit');
+
+        $this->from("/admin/projects/{$project->id}")
+            ->post("/admin/projects/{$project->id}/contract-value", ['agreed_amount' => '2150000.50'])
+            ->assertRedirect("/admin/projects/{$project->id}")
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('2150000.50', $project->fresh()->agreed_amount);
+
+        $this->get("/admin/projects/{$project->id}")->assertSee('₹21,50,000.50');
+
+        $this->post("/admin/projects/{$project->id}/contract-value", ['agreed_amount' => '-5'])
+            ->assertSessionHasErrors('agreed_amount');
+        $this->assertSame('2150000.50', $project->fresh()->agreed_amount);
+    }
 }

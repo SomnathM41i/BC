@@ -55,6 +55,25 @@
         <div class="rounded-xl bg-white p-4 shadow-sm">
             <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Contract Value</p>
             <p class="mt-1 text-xl font-semibold text-slate-900">@inr($report['agreed_amount'])</p>
+            @if ($isOwner)
+                <details class="mt-1" @if ($errors->has('agreed_amount')) open @endif>
+                    <summary class="cursor-pointer text-xs font-medium text-slate-600 underline">Edit</summary>
+                    <form method="POST" action="{{ route('admin.projects.contract-value.update', $project) }}" class="mt-2 space-y-2">
+                        @csrf
+                        <label for="agreed_amount" class="sr-only">Contract Value (₹)</label>
+                        <input id="agreed_amount" name="agreed_amount" type="number" step="0.01" min="0" required
+                               value="{{ old('agreed_amount', $project->agreed_amount) }}"
+                               class="w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm">
+                        @error('agreed_amount')
+                            <p class="text-xs text-red-700">{{ $message }}</p>
+                        @enderror
+                        <button type="submit" class="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700">
+                            <x-icon name="check" />
+                            Save
+                        </button>
+                    </form>
+                </details>
+            @endif
         </div>
         <div class="rounded-xl bg-white p-4 shadow-sm">
             <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Received</p>
